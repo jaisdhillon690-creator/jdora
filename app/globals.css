@@ -66,5 +66,5 @@ label { font-weight: 600; font-size: .92rem; }
 footer.site { border-top: 1px solid rgba(255,255,255,.18); padding: 36px 0 48px; opacity: .9; }
 .muted { opacity: .75; }
 pre.prompt { background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.2); border-radius: 12px; padding: 14px; white-space: pre-wrap; font-family: inherit; }
-@media (max-width: 640px) { nav.site a { margin-left: 12px; font-size: .92rem; } .hero { padding-top: 56px; } }
+@media (max-width: 640px) { nav.site a { margin-left: 12px; font-size: .92rem; } .hero { padding-top: 56px; } .auth-email { display: none; } header.site { flex-wrap: wrap; } }
 @media (prefers-reduced-motion: reduce) { .bg-slideshow img, .orb { animation: none; opacity: 1; } .bg-slideshow img:not(:first-child) { display: none; } }

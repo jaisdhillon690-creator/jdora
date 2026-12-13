@@ -1,7 +1,8 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
-import { loadData, money } from '../lib/db';
+import { money } from '../lib/db';
+import { useJdoraData } from '../lib/useJdoraData';
 import { MAGIC_PROMPT, TEMPLATES, BUSINESS_NAMES } from '../lib/ai';
 import Pricing from '../components/Pricing';
 
@@ -50,9 +51,8 @@ function CreateWithAI() {
 }
 
 export default function Home() {
-  const [data, setData] = useState({ stores: [], products: [] });
+  const { data, loading, error } = useJdoraData('public');
   const [showAllTemplates, setShowAllTemplates] = useState(false);
-  useEffect(() => { setData(loadData()); }, []);
   const shownTemplates = showAllTemplates ? TEMPLATES : TEMPLATES.slice(0, 4);
   const published = data.products.filter((p) => p.status === 'published');
 
@@ -70,6 +70,8 @@ export default function Home() {
         <span>Beautiful Design</span><span>Premium Templates</span><span>Built with Care</span><span>Made to Sell</span><span>Real Support</span>
       </div>
 
+      {error && <p className="panel" style={{ padding: '12px 18px', marginTop: 20 }}>{error}</p>}
+
       <CreateWithAI />
 
       <section className="block">
@@ -86,7 +88,9 @@ export default function Home() {
       <section className="block">
         <p className="eyebrow">Best sellers</p>
         <h2>Best sellers from real stores</h2>
-        {published.length === 0 ? (
+        {loading && published.length === 0 ? (
+          <p className="lead">Loading stores…</p>
+        ) : published.length === 0 ? (
           <p className="lead">No products yet — be the first store on JDORA. <Link href="/studio"><strong>Create your store →</strong></Link></p>
         ) : (
           <div className="grid3">
@@ -139,7 +143,9 @@ export default function Home() {
       <section className="block">
         <p className="eyebrow">Stores</p>
         <h2>Stores on JDORA</h2>
-        {data.stores.length === 0 ? (
+        {loading && data.stores.length === 0 ? (
+          <p className="lead">Loading stores…</p>
+        ) : data.stores.length === 0 ? (
           <p className="lead">No stores yet. <Link href="/studio"><strong>Be the first →</strong></Link></p>
         ) : (
           <div className="grid3">

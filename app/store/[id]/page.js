@@ -1,34 +1,22 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
-import { loadData, saveData, money } from '../../../lib/db';
+import { money } from '../../../lib/db';
+import { useJdoraData } from '../../../lib/useJdoraData';
 
 export default function StorePage({ params }) {
-  const [data, setData] = useState(null);
-  useEffect(() => { setData(loadData()); }, []);
-  if (!data) return <main><p>Loading store…</p></main>;
+  const { data, loading, error, addToBag, toggleSave, toggleFollow } = useJdoraData('public');
+  const [msg, setMsg] = useState('');
+  if (loading && !data.stores.length) return <main><p>Loading store…</p></main>;
   const store = data.stores.find((s) => s.id === params.id);
   if (!store) return <main><h1>Store not found</h1><p><Link href="/">← Back to Discover</Link></p></main>;
   const products = data.products.filter((p) => p.store_id === store.id && p.status === 'published');
   const cols = data.collections.filter((c) => c.store_id === store.id);
   const following = data.follows.includes(store.id);
 
-  function addToBag(productId) {
-    const cart = [...data.cart];
-    const found = cart.find((c) => c.product_id === productId);
-    if (found) found.quantity += 1; else cart.push({ id: productId + Date.now(), product_id: productId, quantity: 1 });
-    const next = { ...data, cart };
-    setData(next); saveData(next);
-  }
-  function toggleFollow() {
-    const follows = following ? data.follows.filter((f) => f !== store.id) : [...data.follows, store.id];
-    const next = { ...data, follows };
-    setData(next); saveData(next);
-  }
-  function toggleSave(productId) {
-    const saved = data.saved.includes(productId) ? data.saved.filter((s) => s !== productId) : [...data.saved, productId];
-    const next = { ...data, saved };
-    setData(next); saveData(next);
+  async function handleAdd(product) {
+    await addToBag(product.id);
+    setMsg(`“${product.name}” added to your bag.`);
   }
 
   return (
@@ -37,7 +25,9 @@ export default function StorePage({ params }) {
       <h1 style={{ marginBottom: 4 }}>{store.name}</h1>
       <p className="lead">{store.tagline || store.niche || ''}</p>
       <p className="muted">Template: {store.template_key}</p>
-      <button className="btn" onClick={toggleFollow}>{following ? 'Following ✓' : 'Follow store'}</button>
+      <button className="btn" onClick={() => toggleFollow(store.id)}>{following ? 'Following ✓' : 'Follow store'}</button>
+      {msg && <p className="panel" style={{ padding: '12px 18px', marginTop: 18 }}>{msg}</p>}
+      {error && <p className="panel" style={{ padding: '12px 18px', marginTop: 18 }}>{error}</p>}
       {cols.length > 0 && (
         <>
           <h2 style={{ marginTop: 36 }}>Collections</h2>
@@ -52,7 +42,7 @@ export default function StorePage({ params }) {
               <h3>{p.name}</h3>
               <p>{p.description}</p>
               <p><strong>{money(p.price_cents)}</strong></p>
-              <button className="btn small" onClick={() => addToBag(p.id)}>Add to bag</button>{' '}
+              <button className="btn small" onClick={() => handleAdd(p)}>Add to bag</button>{' '}
               <button className="btn ghost small" onClick={() => toggleSave(p.id)}>{data.saved.includes(p.id) ? 'Saved ✓' : 'Save'}</button>
             </div>
           ))}

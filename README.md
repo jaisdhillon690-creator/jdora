@@ -40,12 +40,18 @@ npm run dev
 3. **Test:** Vercel gives you a temporary `jdora-xxx.vercel.app` link.
    Open it, create a store in the Studio, add a product, add it to the bag
    and check out (demo). If that works, the app works.
-4. **Supabase (optional for v1, needed for real multi-user data):**
-   create a free project at supabase.com, run `supabase/schema.sql` in its
-   SQL Editor, then in Vercel → Settings → Environment Variables add
-   `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and
-   redeploy. Without these, JDORA saves to each visitor's browser
-   (localStorage), which is fine for testing.
+4. **Supabase (shared data + seller sign-in):**
+   in the Supabase project's SQL Editor run `supabase/migration-v1.sql`
+   (already run for the JDORA project), then in Vercel → Settings →
+   Environment Variables add `NEXT_PUBLIC_SUPABASE_URL` (the project URL)
+   and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (the publishable/anon key — never
+   the service-role key), and redeploy. With these set, browsing is
+   public, sellers sign in with email + password to create/publish
+   stores, and stores/products/orders/bag/saved/follows are shared.
+   Without these, JDORA falls back to each visitor's browser
+   (localStorage), which is fine for local testing. In Supabase →
+   Authentication → URL Configuration, set the Site URL to
+   `https://jdora.ca` so email-confirmation links return to JDORA.
 5. **Connect jdora.ca (Namecheap):**
    - In Vercel → Project → Settings → Domains, add `jdora.ca` and `www.jdora.ca`.
      Vercel will show the DNS records it needs (do not guess them).
@@ -54,7 +60,7 @@ npm run dev
      for `@` to Vercel's IP), and remove any parking records that conflict.
    - SSL is automatic from Vercel. DNS can take minutes to a few hours.
    - Then open https://jdora.ca and check it loads JDORA.
-6. **Turn on auto-renewal** for jdora.ca in Namecheap (currently OFF;
+6. **Turn on auto-renewal** for jdora.ca in Namecheap (done 2026-12-12;
    domain expires Dec 4, 2027, renewal $11.98/year).
 
 ## Later steps (not in v1)
@@ -62,8 +68,6 @@ npm run dev
 - **Stripe:** create a Stripe account, add `STRIPE_SECRET_KEY` and
   `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` in Vercel, then wire real checkout
   and seller payouts. No monthly Stripe fee; it takes a % per payment.
-- **Real sign-in:** Supabase Auth (email sign-in) so a seller's store
-  belongs to them, not to one device.
 - **App stores:** wrap for Apple App Store ($99/year) and Google Play
   ($25 one-time). That is JDORA's internal launch cost — never show it on
   the public pages.
