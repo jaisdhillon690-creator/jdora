@@ -68,3 +68,9 @@ footer.site { border-top: 1px solid rgba(255,255,255,.18); padding: 36px 0 48px;
 pre.prompt { background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.2); border-radius: 12px; padding: 14px; white-space: pre-wrap; font-family: inherit; }
 @media (max-width: 640px) { nav.site a { margin-left: 12px; font-size: .92rem; } .hero { padding-top: 56px; } .auth-email { display: none; } header.site { flex-wrap: wrap; } }
 @media (prefers-reduced-motion: reduce) { .bg-slideshow img, .orb { animation: none; opacity: 1; } .bg-slideshow img:not(:first-child) { display: none; } }
+
+.legal { max-width: 840px; }
+.legal .panel h3 { margin: 28px 0 8px; }
+.legal .panel h3:first-child { margin-top: 0; }
+.legal .panel p, .legal .panel li { opacity: .92; }
+.legal .panel a, .legal-links a { color: #e8c88a; text-decoration: underline; }
